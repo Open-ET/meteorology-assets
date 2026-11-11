@@ -229,9 +229,9 @@ def gridmet_monthly_asset_dates(start_dt, end_dt, overwrite_flag=False):
     logging.debug(f'  {start_dt.strftime("%Y-%m-%d")}')
     logging.debug(f'  {end_dt.strftime("%Y-%m-%d")}')
 
-    task_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\d{8})$')
+    task_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\\d{8})$')
     # asset_id_re = re.compile(
-    #     ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\d{8})$')
+    #     ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\\d{8})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check
@@ -330,19 +330,7 @@ def month_range(start_dt, end_dt):
 
 
 def update(request):
-    """Responds to any HTTP request.
-
-    Parameters
-    ----------
-    request (flask.Request): HTTP request object.
-
-    Returns
-    -------
-    The response text or any set of values that can be turned into a
-    Response object using
-    `make_response <http://flask.pocoo.org/docs/1.0/api/#flask.Flask.make_response>`.
-
-    """
+    """Parse JSON/request arguments and queue ingest tasks for a date range"""
     response = 'Queue monthly GRIDMET meteorology asset export tasks\n'
 
     request_json = request.get_json(silent=True)

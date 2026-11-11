@@ -516,8 +516,9 @@ def era5land_daily_asset_dates(
     return tgt_dt_list
 
 
-def cron_scheduler(request):
+def update(request):
     """Parse JSON/request arguments and queue ingest tasks for a date range"""
+    logging.info('Queue ERA5-Land daily meteorology assets export tasks')
     response = 'Queue ERA5-Land daily asset export tasks\n'
     args = {}
 

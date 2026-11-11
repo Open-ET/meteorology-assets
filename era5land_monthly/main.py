@@ -465,21 +465,10 @@ def month_range(start_dt, end_dt):
         curr_dt += relativedelta(months=1)
 
 
-def cron_scheduler(request):
-    """Responds to any HTTP request.
-
-    Parameters
-    ----------
-    request (flask.Request): HTTP request object.
-
-    Returns
-    -------
-    The response text or any set of values that can be turned into a
-    Response object using
-    `make_response <http://flask.pocoo.org/docs/1.0/api/#flask.Flask.make_response>`.
-
-    """
-    response = 'Queue monthly ERA5-Land meteorology assets COG export tasks\n'
+def update(request):
+    """Parse JSON/request arguments and queue ingest tasks for a date range"""
+    logging.info('Queue ERA5-Land monthly meteorology assets export tasks')
+    response = 'Queue ERA5-Land monthly meteorology assets export tasks\n'
 
     request_json = request.get_json(silent=True)
     request_args = request.args
