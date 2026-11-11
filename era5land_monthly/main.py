@@ -346,9 +346,9 @@ def era5land_monthly_asset_dates(start_dt, end_dt, region=None, overwrite_flag=F
         asset_coll_id = f'{ASSET_FOLDER}/{region}/{TIMESTEP}'
 
     task_id_re = re.compile(
-        f'openet_meteo_era5land(_\w+)?_{TIMESTEP.lower()}_(?P<date>\d{{8}})$'
+        f'openet_meteo_era5land(_\w+)?_{TIMESTEP.lower()}_(?P<date>\\d{{8}})$'
     )
-    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\d{8})$')
+    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\\d{8})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check
