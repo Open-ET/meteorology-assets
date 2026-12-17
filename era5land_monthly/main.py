@@ -58,13 +58,8 @@ if 'FUNCTION_REGION' in os.environ:
     import google.auth
     credentials, project_id = google.auth.default(
         default_scopes=['https://www.googleapis.com/auth/earthengine']
-        # 'https://www.googleapis.com/auth/cloud-platform'
     )
-    ee.Initialize(
-        credentials, project=project_id, opt_url='https://earthengine-highvolume.googleapis.com'
-    )
-else:
-    ee.Initialize(project=PROJECT_NAME, opt_url='https://earthengine-highvolume.googleapis.com')
+    ee.Initialize(credentials, project=project_id)
 
 
 def era5land_monthly_asset_export(tgt_dt, region=None, overwrite_flag=False):
@@ -346,7 +341,7 @@ def era5land_monthly_asset_dates(start_dt, end_dt, region=None, overwrite_flag=F
         asset_coll_id = f'{ASSET_FOLDER}/{region}/{TIMESTEP}'
 
     task_id_re = re.compile(
-        f'openet_meteo_era5land(_\w+)?_{TIMESTEP.lower()}_(?P<date>\\d{{8}})$'
+        f'openet_meteo_era5land(_\\w+)?_{TIMESTEP.lower()}_(?P<date>\\d{{8}})$'
     )
     asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\\d{8})$')
 
@@ -756,9 +751,9 @@ def arg_parse():
         help='End date (inclusive)')
     parser.add_argument(
         '--region', default='na', choices=REGIONS, help='Region')
-    # parser.add_argument(
-    #     '--variables', nargs='+', metavar='VAR', default=['pr'],
-    #     choices=VARIABLES, help='ERA5-Land variables')
+    parser.add_argument(
+        '--project', default=None, type=str,
+        help='Google cloud project ID to use for GEE authentication')
     parser.add_argument(
         '--overwrite', default=False, action='store_true',
         help='Force overwrite of existing files')
@@ -768,6 +763,12 @@ def arg_parse():
     parser.add_argument(
         '--debug', default=logging.INFO, const=logging.DEBUG,
         help='Debug level logging', action='store_const', dest='loglevel')
+    # parser.add_argument(
+    #     '--variables', nargs='+', metavar='VAR', default=['pr'],
+    #     choices=VARIABLES, help='ERA5-Land variables')
+    # parser.add_argument(
+    #     '--key', type=utils.arg_valid_file, metavar='FILE',
+    #     help='Earth Engine service account JSON key file')
 
     args = parser.parse_args()
 
@@ -777,6 +778,20 @@ def arg_parse():
 if __name__ == '__main__':
     args = arg_parse()
     logging.basicConfig(level=args.loglevel, format='%(message)s')
+
+    # if args.key:
+    #     logging.info(f'\nInitializing GEE using user key file: {args.key}')
+    #     try:
+    #         ee.Initialize(ee.ServiceAccountCredentials('_', key_file=args.key))
+    #     except ee.ee_exception.EEException:
+    #         raise Exception('Unable to initialize GEE using user key file')
+    if args.project:
+        logging.info(f'\nInitializing Earth Engine using project credentials'
+                     f'\n  Project ID: {args.project}')
+        ee.Initialize(project=args.project)
+    else:
+        logging.info('\nInitializing Earth Engine using user credentials')
+        ee.Initialize()
 
     # Build the image collection if it doesn't exist
     if not args.region or args.region.lower() == 'global':

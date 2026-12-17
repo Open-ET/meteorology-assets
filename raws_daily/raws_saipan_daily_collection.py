@@ -322,8 +322,8 @@ def daily_asset_dates(start_dt, end_dt, overwrite_flag=False):
     """
     logging.info('\nBuilding daily asset date list')
 
-    task_id_re = re.compile(f'openet_meteo_raws_saipan_(_\w+)?_daily_(?P<date>\d{{8}})$')
-    asset_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\d{8})$')
+    task_id_re = re.compile(f'openet_meteo_raws_saipan_(_\\w+)?_daily_(?P<date>\\d{{8}})$')
+    asset_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\\d{8})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check

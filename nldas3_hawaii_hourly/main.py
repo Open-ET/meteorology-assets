@@ -588,8 +588,8 @@ def hourly_asset_dates(start_dt, end_dt, hours=list(range(0, 24)), overwrite_fla
     """
     logging.debug('\nBuilding NLDAS-3 hourly asset ingest datetimes')
 
-    task_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\d{10})$')
-    asset_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\d{10})$')
+    task_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\\d{10})$')
+    asset_id_re = re.compile(ASSET_COLL_ID.split('projects/')[-1] + '/(?P<date>\\d{10})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check

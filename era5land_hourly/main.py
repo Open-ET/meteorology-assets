@@ -64,12 +64,8 @@ if 'FUNCTION_REGION' in os.environ:
     import google.auth
     credentials, project_id = google.auth.default(
         default_scopes=['https://www.googleapis.com/auth/earthengine']
-        # 'https://www.googleapis.com/auth/cloud-platform'
     )
-    ee.Initialize(
-        credentials, project=project_id,
-        # opt_url='https://earthengine-highvolume.googleapis.com'
-    )
+    ee.Initialize(credentials, project=project_id)
 
 
 def era5land_hourly_export(
@@ -374,8 +370,8 @@ def era5land_hourly_asset_dates(
     else:
         asset_coll_id = f'{ASSET_FOLDER}/{region}/hourly'
 
-    task_id_re = re.compile(f'openet_meteo_era5land(_\w+)?_hourly_(?P<date>\d{{10}})$')
-    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\d{10})$')
+    task_id_re = re.compile(f'openet_meteo_era5land(_\w+)?_hourly_(?P<date>\\d{{10}})$')
+    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\\d{10})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check
@@ -861,10 +857,7 @@ if __name__ == '__main__':
     logging.basicConfig(level=args.loglevel, format='%(message)s')
 
     logging.info('\nInitializing Earth Engine using project ID')
-    ee.Initialize(
-        project=args.project,
-        # opt_url='https://earthengine-highvolume.googleapis.com'
-    )
+    ee.Initialize(project=args.project)
 
     # Build the image collection if it doesn't exist
     if not args.region or (args.region.lower() == 'global'):

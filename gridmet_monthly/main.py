@@ -42,9 +42,7 @@ if 'FUNCTION_REGION' in os.environ:
     credentials, project_id = google.auth.default(
         default_scopes=['https://www.googleapis.com/auth/earthengine']
     )
-    ee.Initialize(
-        credentials, project=PROJECT_NAME, opt_url='https://earthengine-highvolume.googleapis.com'
-    )
+    ee.Initialize(credentials, project=PROJECT_NAME)
 else:
     ee.Initialize()
 

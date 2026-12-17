@@ -63,11 +63,7 @@ if 'FUNCTION_REGION' in os.environ:
     credentials, project_id = google.auth.default(
         default_scopes=['https://www.googleapis.com/auth/earthengine']
     )
-    ee.Initialize(
-        credentials, project=PROJECT_NAME, opt_url='https://earthengine-highvolume.googleapis.com'
-    )
-else:
-    ee.Initialize()
+    ee.Initialize(credentials, project=PROJECT_NAME)
 
 
 def cimis_daily_asset_ingest(tgt_dt, variables, workspace='/tmp', overwrite_flag=False):
@@ -1035,8 +1031,8 @@ def arg_parse():
         '-v', '--variables', nargs='+', default=VARIABLES,
         choices=VARIABLES, metavar='VAR', help='CIMIS daily variables')
     parser.add_argument(
-        '--key', type=arg_valid_file, metavar='FILE',
-        help='Earth Engine service account JSON key file')
+        '--project', default=None, type=str,
+        help='Google cloud project ID to use for GEE authentication')
     parser.add_argument(
         '--overwrite', default=False, action='store_true',
         help='Force overwrite of existing files')
@@ -1046,6 +1042,10 @@ def arg_parse():
     parser.add_argument(
         '--debug', default=logging.INFO, const=logging.DEBUG,
         help='Debug level logging', action='store_const', dest='loglevel')
+    # parser.add_argument(
+    #     '--key', type=utils.arg_valid_file, metavar='FILE',
+    #     help='Earth Engine service account JSON key file')
+
     args = parser.parse_args()
 
     # Convert relative paths to absolute paths
@@ -1059,13 +1059,16 @@ if __name__ == '__main__':
     args = arg_parse()
     logging.basicConfig(level=args.loglevel, format='%(message)s')
 
-    # if args.key and 'FUNCTION_REGION' not in os.environ:
-    if args.key:
-        logging.info(f'\nInitializing GEE using user key file: {args.key}')
-        try:
-            ee.Initialize(ee.ServiceAccountCredentials('_', key_file=args.key))
-        except ee.ee_exception.EEException:
-            raise Exception('Unable to initialize GEE using user key file')
+    # if args.key:
+    #     logging.info(f'\nInitializing GEE using user key file: {args.key}')
+    #     try:
+    #         ee.Initialize(ee.ServiceAccountCredentials('_', key_file=args.key))
+    #     except ee.ee_exception.EEException:
+    #         raise Exception('Unable to initialize GEE using user key file')
+    if args.project:
+        logging.info(f'\nInitializing Earth Engine using project credentials'
+                     f'\n  Project ID: {args.project}')
+        ee.Initialize(project=args.project)
     else:
         logging.info('\nInitializing Earth Engine using user credentials')
         ee.Initialize()
@@ -1083,7 +1086,9 @@ if __name__ == '__main__':
     #     input('Press ENTER to continue')
     #     ee.data.createAsset({'type': 'IMAGE_COLLECTION'}, ASSET_COLL_ID)
 
-    ingest_dt_list = cimis_daily_asset_dates(args.start, args.end, overwrite_flag=args.overwrite)
+    ingest_dt_list = cimis_daily_asset_dates(
+        args.start, args.end, overwrite_flag=args.overwrite
+    )
     for ingest_dt in sorted(ingest_dt_list, reverse=args.reverse):
         response = cimis_daily_asset_ingest(
             tgt_dt=ingest_dt,

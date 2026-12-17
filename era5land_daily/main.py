@@ -64,12 +64,8 @@ if 'FUNCTION_REGION' in os.environ:
     import google.auth
     credentials, project_id = google.auth.default(
         default_scopes=['https://www.googleapis.com/auth/earthengine']
-        # 'https://www.googleapis.com/auth/cloud-platform'
     )
-    ee.Initialize(
-        credentials, project=project_id,
-        # opt_url='https://earthengine-highvolume.googleapis.com'
-    )
+    ee.Initialize(credentials, project=project_id)
 
 
 def era5land_daily_export(
@@ -416,8 +412,8 @@ def era5land_daily_asset_dates(
     else:
         asset_coll_id = f'{ASSET_FOLDER}/{region}/{TIMESTEP}'
 
-    task_id_re = re.compile(f'openet_meteo_era5land(_\w+)?_{TIMESTEP.lower()}_(?P<date>\d{{8}})$')
-    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\d{8})$')
+    task_id_re = re.compile(f'openet_meteo_era5land(_\\w+)?_{TIMESTEP.lower()}_(?P<date>\\d{{8}})$')
+    asset_id_re = re.compile(asset_coll_id.split('projects/')[-1] + '/(?P<date>\\d{8})$')
 
     # Figure out which asset dates need to be ingested
     # Start with a list of dates to check
@@ -891,7 +887,8 @@ def arg_parse():
     parser.add_argument(
         '--fill', default=0, type=int, help='Fill edge cells buffer size')
     parser.add_argument(
-        '--project', type=str, required=True, help='Earth Engine Project ID')
+        '--project', default=None, type=str,
+        help='Google cloud project ID to use for GEE authentication')
     parser.add_argument(
         '--overwrite', default=False, action='store_true',
         help='Force overwrite of existing files')
@@ -907,6 +904,9 @@ def arg_parse():
     # parser.add_argument(
     #     '--ready', default=2500, type=int,
     #     help='Maximum number of queued READY tasks')
+    # parser.add_argument(
+    #     '--key', type=utils.arg_valid_file, metavar='FILE',
+    #     help='Earth Engine service account JSON key file')
 
     args = parser.parse_args()
 
@@ -917,11 +917,19 @@ if __name__ == '__main__':
     args = arg_parse()
     logging.basicConfig(level=args.loglevel, format='%(message)s')
 
-    logging.info('\nInitializing Earth Engine using project ID')
-    ee.Initialize(
-        project=args.project,
-        # opt_url='https://earthengine-highvolume.googleapis.com'
-    )
+    # if args.key:
+    #     logging.info(f'\nInitializing GEE using user key file: {args.key}')
+    #     try:
+    #         ee.Initialize(ee.ServiceAccountCredentials('_', key_file=args.key))
+    #     except ee.ee_exception.EEException:
+    #         raise Exception('Unable to initialize GEE using user key file')
+    if args.project:
+        logging.info(f'\nInitializing Earth Engine using project credentials'
+                     f'\n  Project ID: {args.project}')
+        ee.Initialize(project=args.project)
+    else:
+        logging.info('\nInitializing Earth Engine using user credentials')
+        ee.Initialize()
 
     # Build the image collection if it doesn't exist
     if not args.region or (args.region.lower() == 'global'):
